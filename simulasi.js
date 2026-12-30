@@ -5,6 +5,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const SERTAKAN_BEBAN_TETAP_DI_TOTAL = true;
     const PERIODE_DEFAULT = '2026';
 
+    /* ============ METADATA PERIODE ============ */
+    const META = {
+        '2026': { label: '2026', ket: 'Perbup 99/2022 · Rekening Jan 2026' },
+        '2027': { label: '2027', ket: 'Surat 690/2472/47.03.01 · Rekening Jan 2027' }
+    };
+
     /* =========================================================
        TARIF PERIODE 2026 (Perbup Cilacap No. 99 Tahun 2022)
        ========================================================= */
@@ -42,7 +48,8 @@ document.addEventListener('DOMContentLoaded', function () {
     ];
 
     /* =========================================================
-       TARIF PERIODE 2027 (Penyesuaian Tarif Baru)
+       TARIF PERIODE 2027 (Surat 690/2472/47.03.01, 03-11-2026)
+       Berlaku mulai rekening Januari 2027 (dibayar Feb 2027)
        ========================================================= */
     const TARIF_2027 = [
         { no: 1,  nama: 'Sosial Umum',            tetap: 11000,  t1: 4200,  t2: 5000,  t3: 5800  },
@@ -74,7 +81,9 @@ document.addEventListener('DOMContentLoaded', function () {
         { no: 27, nama: 'Industri Besar Khusus',  tetap: 260000, t1: 16400, t2: 19700, t3: 23000 },
         { no: 28, nama: 'Khusus B',               tetap: 260000, t1: 20700, t2: 24900, t3: 29000 },
         { no: 29, nama: 'Khusus A',               tetap: 260000, t1: 43700, t2: 43700, t3: 43700 },
-        { no: 30, nama: 'Khusus A Niaga',         tetap: 260000, t1: 43700, t2: 43700, t3: 43700 }
+        { no: 30, nama: 'Khusus A Niaga',         tetap: 260000, t1: 43700, t2: 43700, t3: 43700 },
+        // 🔑 No. 31 sesuai surat: tidak ada angka tarif → "Tarif Kesepakatan"
+        { no: 31, nama: 'Kelompok Khusus',        tetap: 0,      t1: 0,     t2: 0,     t3: 0, kesepakatan: true }
     ];
 
     /* ============ STATE AKTIF ============ */
@@ -92,6 +101,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ============ HITUNG ============ */
     function hitung(t, m3) {
+        // 🔑 Penanganan "Tarif Kesepakatan" (Kelompok Khusus)
+        if (t.kesepakatan) {
+            return { kesepakatan: true, b1: 0, b2: 0, b3: 0, c1: 0, c2: 0, c3: 0, total: 0 };
+        }
         const b1 = Math.min(m3, 10),
               b2 = Math.max(0, Math.min(m3, 20) - 10),
               b3 = Math.max(0, m3 - 20);
@@ -107,16 +120,35 @@ document.addEventListener('DOMContentLoaded', function () {
         const h = hitung(t, m3);
 
         if ($('badgePem')) $('badgePem').textContent = fmtNum(m3) + ' m³';
-        const txt = fmtRp(h.total);
+
         const totalEl = $('totalEl');
+        const box = $('totalBox');
+
+        if (h.kesepakatan) {
+            // 🔑 Tampilan khusus untuk Kelompok Khusus
+            if (totalEl) totalEl.textContent = 'Tarif Kesepakatan';
+            if (box) { box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse'); }
+            if ($('noteEl')) $('noteEl').textContent = 'Golongan ini menggunakan tarif kesepakatan khusus (surat perjanjian)';
+            if ($('rowTetap')) $('rowTetap').style.display = 'none';
+            if ($('valTetap')) $('valTetap').textContent = '—';
+            if ($('lbl1')) $('lbl1').innerHTML = 'Blok I (1–10 m³) <span class="text-secondary">· sesuai kesepakatan</span>';
+            if ($('lbl2')) $('lbl2').innerHTML = 'Blok II (11–20 m³) <span class="text-secondary">· sesuai kesepakatan</span>';
+            if ($('lbl3')) $('lbl3').innerHTML = 'Blok III (&gt;20 m³) <span class="text-secondary">· sesuai kesepakatan</span>';
+            if ($('val1')) $('val1').textContent = '—';
+            if ($('val2')) $('val2').textContent = '—';
+            if ($('val3')) $('val3').textContent = '—';
+            if ($('infoTarif')) {
+                $('infoTarif').innerHTML =
+                    '<span class="badge rounded-pill text-bg-info">Periode ' + periodeAktif + '</span>' +
+                    '<span class="badge rounded-pill text-bg-warning">Tarif Kesepakatan</span>';
+            }
+            return;
+        }
+
+        const txt = fmtRp(h.total);
         if (totalEl && totalEl.textContent !== txt) {
             totalEl.textContent = txt;
-            const box = $('totalBox');
-            if (box) {
-                box.classList.remove('pulse');
-                void box.offsetWidth;
-                box.classList.add('pulse');
-            }
+            if (box) { box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse'); }
         }
         if ($('noteEl')) $('noteEl').textContent = 'Berdasarkan pemakaian ' + fmtNum(m3) + ' m³ (Periode ' + periodeAktif + ')';
 
@@ -167,31 +199,33 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             map[g].appendChild(new Option(t.nama, t.no));
         });
-        if (TARIF.find(x => x.no == nilaiLama)) {
-            selectGol.value = nilaiLama;
-        } else {
-            selectGol.value = '6';
-        }
+        if (TARIF.find(x => x.no == nilaiLama)) selectGol.value = nilaiLama;
+        else selectGol.value = '6';
     }
 
     /* ============ ISI TABEL TARIF ============ */
     function isiTabelTarif() {
         const tbodyTarif = $('tbodyTarif');
         if (!tbodyTarif) return;
-        tbodyTarif.innerHTML = TARIF.map(t =>
-            '<tr><td>' + t.no + '</td><td>' + t.nama + '</td>' +
-            '<td class="text-end">' + t.tetap.toLocaleString('id-ID') + '</td>' +
-            '<td class="text-end">' + t.t1.toLocaleString('id-ID') + '</td>' +
-            '<td class="text-end">' + t.t2.toLocaleString('id-ID') + '</td>' +
-            '<td class="text-end">' + t.t3.toLocaleString('id-ID') + '</td></tr>'
-        ).join('');
+        tbodyTarif.innerHTML = TARIF.map(t => {
+            const tetap = t.kesepakatan ? '—' : t.tetap.toLocaleString('id-ID');
+            const a = t.kesepakatan ? 'Kesepakatan' : t.t1.toLocaleString('id-ID');
+            const b = t.kesepakatan ? 'Kesepakatan' : t.t2.toLocaleString('id-ID');
+            const c = t.kesepakatan ? 'Kesepakatan' : t.t3.toLocaleString('id-ID');
+            return '<tr><td>' + t.no + '</td><td>' + t.nama + '</td>' +
+                '<td class="text-end">' + tetap + '</td>' +
+                '<td class="text-end">' + a + '</td>' +
+                '<td class="text-end">' + b + '</td>' +
+                '<td class="text-end">' + c + '</td></tr>';
+        }).join('');
     }
 
-    /* ============ UPDATE JUDUL & FOOTER PERIODE ============ */
+    /* ============ UPDATE JUDUL & FOOTER ============ */
     function updateJudulPeriode() {
-        if ($('judulPeriode')) $('judulPeriode').textContent = periodeAktif;
-        if ($('footerPeriode')) $('footerPeriode').textContent = periodeAktif;
-        if ($('infoPeriode')) $('infoPeriode').textContent = 'Tarif Aktif: ' + periodeAktif;
+        const m = META[periodeAktif] || {};
+        if ($('judulPeriode')) $('judulPeriode').textContent = m.label || periodeAktif;
+        if ($('footerPeriode')) $('footerPeriode').textContent = m.label || periodeAktif;
+        if ($('infoPeriode')) $('infoPeriode').textContent = 'Tarif Aktif: ' + (m.label || periodeAktif);
     }
 
     /* ============ GANTI PERIODE ============ */
@@ -218,7 +252,7 @@ document.addEventListener('DOMContentLoaded', function () {
             '<div class="flex-grow-1"><div class="fw-semibold">' + h.nama +
             ' <span class="badge text-bg-info">' + (h.periode || '2026') + '</span></div>' +
             '<div class="small text-secondary">' + fmtNum(h.m3) + ' m³ · ' + fmtDate(h.waktu) + '</div></div>' +
-            '<div class="fw-bold">' + fmtRp(h.total) + '</div>' +
+            '<div class="fw-bold">' + (h.kesepakatan ? 'Kesepakatan' : fmtRp(h.total)) + '</div>' +
             '<button class="btn btn-sm btn-outline-danger rounded-pill hist-del" data-id="' + h.id +
             '"><i class="bi bi-trash"></i></button></li>'
         ).join('');
@@ -232,13 +266,15 @@ document.addEventListener('DOMContentLoaded', function () {
         btnSimpan.onclick = () => {
             const t = TARIF.find(x => x.no == $('selectGol').value);
             const m3 = Math.max(0, parseFloat($('inputPem').value) || 0);
+            const h = hitung(t, m3);
             hist.unshift({
                 id: Date.now(),
                 waktu: new Date().toISOString(),
                 nama: t.nama,
                 m3,
                 periode: periodeAktif,
-                total: hitung(t, m3).total
+                kesepakatan: !!t.kesepakatan,
+                total: h.total
             });
             try { localStorage.setItem('pdam-riwayat', JSON.stringify(hist)); } catch (e) {}
             renderHistory();
@@ -293,11 +329,15 @@ document.addEventListener('DOMContentLoaded', function () {
             const h = hitung(t, m3);
             let text = '*KALKULATOR PDAM TIRTA WIJAYA*\nPeriode: ' + periodeAktif +
                 '\nGolongan: ' + t.nama + '\nPemakaian: ' + fmtNum(m3) + ' m³\n\n';
-            if (SERTAKAN_BEBAN_TETAP_DI_TOTAL) text += 'Beban Tetap: ' + fmtRp(t.tetap) + '\n';
-            text += 'Blok I (1–10 m³): ' + fmtRp(h.c1) +
-                '\nBlok II (11–20 m³): ' + fmtRp(h.c2) +
-                '\nBlok III (>20 m³): ' + fmtRp(h.c3) +
-                '\n*TOTAL: ' + fmtRp(h.total) + '*\n\n';
+            if (h.kesepakatan) {
+                text += '*TOTAL: Tarif Kesepakatan*\n\n';
+            } else {
+                if (SERTAKAN_BEBAN_TETAP_DI_TOTAL) text += 'Beban Tetap: ' + fmtRp(t.tetap) + '\n';
+                text += 'Blok I (1–10 m³): ' + fmtRp(h.c1) +
+                    '\nBlok II (11–20 m³): ' + fmtRp(h.c2) +
+                    '\nBlok III (>20 m³): ' + fmtRp(h.c3) +
+                    '\n*TOTAL: ' + fmtRp(h.total) + '*\n\n';
+            }
             if (navigator.share) {
                 try { await navigator.share({ title: 'Kalkulator PDAM', text }); return; }
                 catch (e) { if (e.name === 'AbortError') return; }
@@ -356,7 +396,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const inputPem = $('inputPem');
     if (inputPem) inputPem.addEventListener('input', render);
 
-    // 🔽 LISTENER DROPDOWN PERIODE
     const selectPeriode = $('selectPeriode');
     if (selectPeriode) {
         selectPeriode.value = periodeAktif;
