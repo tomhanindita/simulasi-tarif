@@ -31,6 +31,23 @@
             <div class="card shadow-sm mt-3">
                 <div class="card-body p-3 p-sm-4">
                     <div class="section-title mb-3">Data Pemakaian</div>
+
+                    <!-- 🔽 DROPDOWN PERIODE TARIF -->
+                    <div class="mb-3">
+                        <label for="selectPeriode" class="form-label mb-1 small fw-semibold">
+                            <i class="bi bi-calendar3"></i> Periode Tarif
+                        </label>
+                        <select id="selectPeriode" class="form-select form-select-lg">
+                            <option value="2026" selected>Periode 2026 </option>
+                            <option value="2027">Periode 2027 </option>
+                        </select>
+                        <div class="form-text mt-1">
+                            <span id="infoPeriode" class="badge rounded-pill text-bg-info">
+                                Tarif Aktif: 2026
+                            </span>
+                        </div>
+                    </div>
+
                     <select id="selectGol" class="form-select form-select-lg"></select>
 
                     <div class="d-flex justify-content-between align-items-center mt-3 mb-1">
@@ -52,7 +69,6 @@
                         <div id="noteEl" class="text-secondary small">Berdasarkan pemakaian 0 m³</div>
                     </div>
 
-                    <!-- BARIS BEBAN TETAP ADMIN TAMPIL KEMBALI -->
                     <div class="rincian-row" id="rowTetap"><span>Beban Tetap Admin</span><span id="valTetap"
                             class="fw-semibold">Rp 0</span></div>
                     <div class="rincian-row"><span id="lbl1">Blok I (1–10 m³)</span><span id="val1"
@@ -61,6 +77,8 @@
                             class="fw-semibold">Rp 0</span></div>
                     <div class="rincian-row"><span id="lbl3">Blok III (&gt;20 m³)</span><span id="val3"
                             class="fw-semibold">Rp 0</span></div>
+
+                    <div id="infoTarif" class="mt-3 d-flex flex-wrap gap-1 justify-content-center"></div>
 
                     <div class="d-flex gap-2 mt-4">
                         <button id="btnShare"
@@ -74,7 +92,7 @@
             <div class="card shadow-sm mt-4 mb-3">
                 <div class="card-body p-3 p-sm-4">
                     <div class="d-flex justify-content-between align-items-center">
-                        <div class="section-title mb-0">Daftar Tarif 2026</div>
+                        <div class="section-title mb-0">Daftar Tarif <span id="judulPeriode">2026</span></div>
                         <button id="btnTarif" class="btn btn-sm btn-outline-primary rounded-pill"
                             data-bs-toggle="collapse" data-bs-target="#collapseTarif">Tampilkan</button>
                     </div>
@@ -97,8 +115,8 @@
                     </div>
                 </div>
             </div>
-            <div class="text-center small text-secondary pb-2">Tarif Perumdam Tahun 2026 · Simulasi estimasi, bukan
-                tagihan resmi</div>
+            <div class="text-center small text-secondary pb-2">Tarif Perumdam Tahun <span id="footerPeriode">2026</span>
+                · Simulasi estimasi, bukan tagihan resmi</div>
         </section>
 
         <section id="viewRiw" class="d-none">
