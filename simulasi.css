@@ -1,147 +1,196 @@
-   :root {
-            --accent: #3b82f6
-        }
+:root {
+    --accent: #3b82f6
+}
 
-        body {
-            padding-bottom: calc(95px + env(safe-area-inset-bottom));
-            -webkit-tap-highlight-color: transparent
-        }
+body {
+    padding-bottom: calc(95px + env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent
+}
 
-        .app {
-            max-width: 680px
-        }
+.app {
+    max-width: 680px
+}
 
-        .section-title {
-            font-size: .75rem;
-            letter-spacing: .12em;
-            font-weight: 700;
-            color: var(--bs-secondary-color);
-            text-transform: uppercase
-        }
+.section-title {
+    font-size: .75rem;
+    letter-spacing: .12em;
+    font-weight: 700;
+    color: var(--bs-secondary-color);
+    text-transform: uppercase
+}
 
-        .card {
-            border-radius: 1.25rem
-        }
+.card {
+    border-radius: 1.25rem
+}
 
-        .total-box {
-            background: var(--bs-tertiary-bg);
-            border: 1px solid var(--bs-border-color);
-            border-radius: 1rem
-        }
+.total-box {
+    background: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1rem
+}
 
-        .total-amount {
-            font-size: 2.1rem;
-            font-weight: 800
-        }
+.total-amount {
+    font-size: 2.1rem;
+    font-weight: 800
+}
 
-        .rincian-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-            padding: .7rem 0;
-            border-bottom: 1px dashed var(--bs-border-color);
-            font-size: .92rem
-        }
+.rincian-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .7rem 0;
+    border-bottom: 1px dashed var(--bs-border-color);
+    font-size: .92rem
+}
 
-        .rincian-row:last-of-type {
-            border-bottom: 0
-        }
+.rincian-row:last-of-type {
+    border-bottom: 0
+}
 
-        .navbar-blur {
-            backdrop-filter: blur(10px);
-            background: color-mix(in srgb, var(--bs-body-bg) 82%, transparent)
-        }
+.navbar-blur {
+    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--bs-body-bg) 82%, transparent)
+}
 
-        .bottom-nav {
-            position: fixed;
-            left: 50%;
-            transform: translateX(-50%);
-            bottom: calc(14px + env(safe-area-inset-bottom));
-            display: flex;
-            gap: .25rem;
-            background: var(--bs-body-bg);
-            border: 1px solid var(--bs-border-color);
-            border-radius: 999px;
-            padding: .3rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
-            z-index: 1050
-        }
+.bottom-nav {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    display: flex;
+    gap: .25rem;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    padding: .3rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    z-index: 1050
+}
 
-        .bottom-nav button {
-            border: 0;
-            background: transparent;
-            border-radius: 999px;
-            min-width: 100px;
-            padding: .45rem .9rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            font-size: .72rem;
-            color: var(--bs-secondary-color)
-        }
+.bottom-nav button {
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+    min-width: 100px;
+    padding: .45rem .9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: .72rem;
+    color: var(--bs-secondary-color)
+}
 
-        .bottom-nav button i {
-            font-size: 1.15rem
-        }
+.bottom-nav button i {
+    font-size: 1.15rem
+}
 
-        .bottom-nav button.active {
-            color: var(--accent);
-            background: var(--bs-tertiary-bg)
-        }
+.bottom-nav button.active {
+    color: var(--accent);
+    background: var(--bs-tertiary-bg)
+}
 
-        .table-tarif {
-            font-size: .78rem
-        }
+.table-tarif {
+    font-size: .78rem
+}
 
-        @keyframes pulse {
-            0% {
-                transform: scale(1)
-            }
+@keyframes pulse {
+    0% { transform: scale(1) }
+    40% { transform: scale(1.04) }
+    100% { transform: scale(1) }
+}
 
-            40% {
-                transform: scale(1.04)
-            }
+.pulse {
+    animation: pulse .35s ease
+}
 
-            100% {
-                transform: scale(1)
-            }
-        }
+.credit {
+    font-size: .8rem;
+    color: var(--bs-secondary-color)
+}
 
-        .pulse {
-            animation: pulse .35s ease
-        }
+.credit .author {
+    color: var(--accent);
+    font-weight: 700
+}
 
-        .credit {
-            font-size: .8rem;
-            color: var(--bs-secondary-color)
-        }
+.heart {
+    display: inline-block;
+    animation: beat 1.2s ease-in-out infinite
+}
 
-        .credit .author {
-            color: var(--accent);
-            font-weight: 700
-        }
+@keyframes beat {
+    0%, 100% { transform: scale(1) }
+    25% { transform: scale(1.25) }
+    50% { transform: scale(1) }
+    75% { transform: scale(1.15) }
+}
 
-        .heart {
-            display: inline-block;
-            animation: beat 1.2s ease-in-out infinite
-        }
+/* ============ GLASSMORPHISM DROPDOWN PERIODE ============ */
+#selectPeriode {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-weight: 600;
+    color: inherit;
+    box-shadow: 0 4px 24px rgba(0, 100, 150, 0.12);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
 
-        @keyframes beat {
+#selectPeriode:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(0, 180, 216, 0.4);
+}
 
-            0%,
-            100% {
-                transform: scale(1)
-            }
+#selectPeriode:focus {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(0, 180, 216, 0.6);
+    box-shadow: 0 0 0 4px rgba(0, 180, 216, 0.18);
+    outline: none;
+}
 
-            25% {
-                transform: scale(1.25)
-            }
+#selectPeriode option {
+    background: #1a1d23;
+    color: #fff;
+    padding: 10px;
+}
 
-            50% {
-                transform: scale(1)
-            }
+[data-bs-theme="light"] #selectPeriode {
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(0, 180, 216, 0.25);
+    color: #1a1d23;
+}
 
-            75% {
-                transform: scale(1.15)
-            }
-        }
+[data-bs-theme="light"] #selectPeriode:hover {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+[data-bs-theme="light"] #selectPeriode option {
+    background: #ffffff;
+    color: #1a1d23;
+}
+
+#infoPeriode {
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    padding: 0.35em 0.75em;
+}
+
+/* ============ INFO TARIF BADGES ============ */
+#infoTarif .badge {
+    font-size: 0.72rem;
+    padding: 0.4em 0.75em;
+    font-weight: 500;
+}
+
+/* ============ RIWAYAT BADGE PERIODE ============ */
+.hist-item {
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.hist-item:hover {
+    background: var(--bs-tertiary-bg) !important;
+}
